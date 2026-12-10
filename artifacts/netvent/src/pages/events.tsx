@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
+import { MAIN_EVENT, registerLinkProps } from "@/lib/event-config";
 import { useListEvents } from "@workspace/api-client-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -74,6 +75,8 @@ function safeFormat(dateStr: string | Date | null | undefined, fmt: string): str
   } catch { return null; }
 }
 
+const MUN3_ID = "netvent-mun-3-vadodara";
+
 export default function Events() {
   const [tab, setTab] = useState<"UPCOMING" | "PAST">("UPCOMING");
   const { data: rawEvents, isLoading } = useListEvents({ status: tab });
@@ -81,9 +84,17 @@ export default function Events() {
     "0c915525-59ed-437c-896d-d043d5535c63", // NetVentrepreneur Vadodara
     "5f2d26cc-cec9-4e89-8692-9d8097513951", // NetVent Ahmedabad
   ];
-  const eventsData = rawEvents
-    ? { ...rawEvents, data: rawEvents.data?.filter((e) => !HIDDEN_EVENT_IDS.includes(e.id)) }
-    : rawEvents;
+  const baseList = (rawEvents?.data ?? []).filter((e) => !HIDDEN_EVENT_IDS.includes(e.id));
+  const mun3 = {
+    id: MUN3_ID,
+    title: MAIN_EVENT.name,
+    description: null,
+    venue: "Vadodara",
+    eventDate: null,
+    status: "UPCOMING",
+    coverImageUrl: null,
+  } as any;
+  const eventsData = { data: tab === "UPCOMING" ? [mun3, ...baseList] : baseList };
 
   return (
     <AppLayout>
@@ -208,12 +219,22 @@ export default function Events() {
 
                         {/* Buttons */}
                         <div className="mt-4 pt-4 border-t border-border/50 flex gap-2 flex-wrap">
-                          <Link href={`/events/${event.id}`}>
-                            <button className="flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold border transition-colors"
-                              style={{ borderColor: "#3FA796", color: "#3FA796", background: "transparent" }}>
-                              View Details
-                            </button>
-                          </Link>
+                          {event.id !== MUN3_ID && (
+                            <Link href={`/events/${event.id}`}>
+                              <button className="flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold border transition-colors"
+                                style={{ borderColor: "#3FA796", color: "#3FA796", background: "transparent" }}>
+                                View Details
+                              </button>
+                            </Link>
+                          )}
+                          {event.id === MUN3_ID && (
+                            <a {...registerLinkProps} style={{ flex: 1 }}>
+                              <button className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors"
+                                style={{ background: "#D4A017" }}>
+                                Register Now
+                              </button>
+                            </a>
+                          )}
                           {event.id === "0c915525-59ed-437c-896d-d043d5535c63" && (
                             <a href="https://forms.gle/TmSGLs4HdLvHTxKF9" target="_blank" rel="noopener noreferrer" style={{ flex: 1 }}>
                               <button className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors"
