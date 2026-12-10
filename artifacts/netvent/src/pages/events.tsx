@@ -76,7 +76,14 @@ function safeFormat(dateStr: string | Date | null | undefined, fmt: string): str
 
 export default function Events() {
   const [tab, setTab] = useState<"UPCOMING" | "PAST">("UPCOMING");
-  const { data: eventsData, isLoading } = useListEvents({ status: tab });
+  const { data: rawEvents, isLoading } = useListEvents({ status: tab });
+  const HIDDEN_EVENT_IDS = [
+    "0c915525-59ed-437c-896d-d043d5535c63", // NetVentrepreneur Vadodara
+    "5f2d26cc-cec9-4e89-8692-9d8097513951", // NetVent Ahmedabad
+  ];
+  const eventsData = rawEvents
+    ? { ...rawEvents, data: rawEvents.data?.filter((e) => !HIDDEN_EVENT_IDS.includes(e.id)) }
+    : rawEvents;
 
   return (
     <AppLayout>
