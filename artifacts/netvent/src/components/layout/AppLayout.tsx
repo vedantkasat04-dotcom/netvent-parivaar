@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Navbar } from "./Navbar";
+import { ScrollReminder } from "./ScrollReminder";
 import { Instagram, Mail, X } from "lucide-react";
 
 const TEAL = "#3FA796";
@@ -178,6 +179,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <NotifyPopup />
 
       <Navbar />
+      <ScrollReminder />
       <main className="flex-1">{children}</main>
 
       <footer style={{ background: "#0A1628" }}>
