@@ -14,6 +14,8 @@ const HERO_IMAGES = [
   { src: "/gallery/gallery-01.jpg", objectPosition: "50% 85%" },
   { src: "/gallery/gallery-02.jpg", objectPosition: "50% 80%" },
   { src: "/gallery/gallery-03.jpg", objectPosition: "50% 75%" },
+  { src: "/gallery/hero-mun2.jpg", objectPosition: "50% 60%" },
+  { src: "/gallery/hero-spl.jpg", objectPosition: "50% 40%" },
 ];
 
 const TEAL = "#3FA796";
