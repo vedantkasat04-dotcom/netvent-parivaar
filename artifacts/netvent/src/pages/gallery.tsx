@@ -48,6 +48,29 @@ const MEDIA: string[] = [
   "nv-26.jpg",
 ];
 
+// height / width of each file, used to balance the columns (default 0.75)
+const RATIO: Record<string, number> = {
+  "gallery-01.jpg": 0.667, "gallery-02.jpg": 0.666, "gallery-03.jpg": 0.666, "gallery-04.jpg": 0.666,
+  "gallery-05.jpg": 0.662, "gallery-06.jpg": 0.666, "gallery-07.mp4": 0.566,
+  "nv-01.jpg": 0.75, "nv-02.mp4": 0.562, "nv-03.jpg": 0.665, "nv-04.jpg": 0.665, "nv-05.jpg": 0.666,
+  "nv-06.jpg": 1.5, "nv-07.jpg": 0.667, "nv-08.jpg": 0.664, "nv-09.jpg": 1.5, "nv-10.mp4": 0.562,
+  "nv-11.jpg": 0.666, "nv-12.jpg": 0.665, "nv-13.jpg": 0.666, "nv-14.jpg": 1.5, "nv-15.jpg": 1.5,
+  "nv-16.jpg": 1.5, "nv-17.jpg": 1.558, "nv-18.mp4": 0.562, "nv-19.jpg": 0.664, "nv-20.jpg": 0.664,
+  "nv-21.mp4": 0.75, "nv-22.jpg": 1.5, "nv-23.jpg": 0.665, "nv-24.mp4": 0.562, "nv-25.mp4": 1.773,
+  "nv-26.jpg": 1.5,
+};
+
+function useColumnCount() {
+  const get = () => (typeof window === "undefined" ? 3 : window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1);
+  const [n, setN] = useState(get);
+  useEffect(() => {
+    const h = () => setN(get());
+    window.addEventListener("resize", h);
+    return () => window.removeEventListener("resize", h);
+  }, []);
+  return n;
+}
+
 const isVideo = (file: string) => /\.(mp4|mov|webm)$/i.test(file);
 
 // -----------------------------------------------------------------------------
@@ -135,6 +158,15 @@ function MediaTile({
 
 export default function Gallery() {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const colCount = useColumnCount();
+  // Put each item (in order) into the currently shortest column
+  const columns: number[][] = Array.from({ length: colCount }, () => []);
+  const heights = new Array(colCount).fill(0);
+  MEDIA.forEach((file, i) => {
+    const c = heights.indexOf(Math.min(...heights));
+    columns[c].push(i);
+    heights[c] += RATIO[file] ?? 0.75;
+  });
 
   const open = useCallback((i: number) => setLightboxIdx(i), []);
   const close = useCallback(() => setLightboxIdx(null), []);
@@ -184,13 +216,17 @@ export default function Gallery() {
       <section className="py-14 md:py-16 px-4" style={{ background: LIGHT_BLUE }}>
         <div className="container mx-auto max-w-6xl">
           <div className="gallery-masonry">
-            {MEDIA.map((file, i) => (
-              <MediaTile
-                key={file}
-                file={file}
-                onOpen={() => open(i)}
-                animationDelay={i * 60}
-              />
+            {columns.map((col, ci) => (
+              <div key={ci} className="gallery-col">
+                {col.map((i) => (
+                  <MediaTile
+                    key={MEDIA[i]}
+                    file={MEDIA[i]}
+                    onOpen={() => open(i)}
+                    animationDelay={i * 60}
+                  />
+                ))}
+              </div>
             ))}
           </div>
 
@@ -371,20 +407,16 @@ export default function Gallery() {
 
       <style>{`
         .gallery-masonry {
-          column-count: 1;
-          column-gap: 1rem;
+          display: flex;
+          gap: 1rem;
+          align-items: flex-start;
         }
-        @media (min-width: 640px) {
-          .gallery-masonry {
-            column-count: 2;
-            column-gap: 1rem;
-          }
+        .gallery-col {
+          flex: 1 1 0;
+          min-width: 0;
         }
         @media (min-width: 1024px) {
-          .gallery-masonry {
-            column-count: 3;
-            column-gap: 1.25rem;
-          }
+          .gallery-masonry { gap: 1.25rem; }
         }
         @keyframes gallery-fade-in {
           from { opacity: 0; transform: translateY(16px); }
