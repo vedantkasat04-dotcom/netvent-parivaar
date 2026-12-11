@@ -10,14 +10,21 @@ const LIGHT_BLUE = "#EAF4F4";
 // MEDIA LIST — Just list the filenames as you upload them. The gallery
 // auto-detects photos vs. videos from the file extension.
 //
-// Currently uploaded: gallery-01.jpg to gallery-06.jpg
-// Slots 07–20 are placeholders — they'll appear automatically as soon as you
-// upload the actual file with that exact name (jpg / jpeg / png / webp / mp4).
-//
-// To swap one of these with a video, just change the extension to .mp4:
-//   e.g. "gallery-07.mp4"  →  will render as an autoplaying video tile.
+// Order matters: strongest shots first, then the rest.
 // -----------------------------------------------------------------------------
 const MEDIA: string[] = [
+  "nv-01.jpg",
+  "nv-02.mp4",
+  "nv-03.jpg",
+  "nv-04.jpg",
+  "nv-05.jpg",
+  "nv-06.jpg",
+  "nv-07.jpg",
+  "nv-08.jpg",
+  "nv-09.jpg",
+  "nv-10.mp4",
+  "nv-11.jpg",
+  "nv-12.jpg",
   "gallery-01.jpg",
   "gallery-02.jpg",
   "gallery-03.jpg",
@@ -25,19 +32,20 @@ const MEDIA: string[] = [
   "gallery-05.jpg",
   "gallery-06.jpg",
   "gallery-07.mp4",
-  "gallery-08.jpg",
-  "gallery-09.jpg",
-  "gallery-10.jpg",
-  "gallery-11.jpg",
-  "gallery-12.jpg",
-  "gallery-13.jpg",
-  "gallery-14.jpg",
-  "gallery-15.jpg",
-  "gallery-16.jpg",
-  "gallery-17.jpg",
-  "gallery-18.jpg",
-  "gallery-19.jpg",
-  "gallery-20.jpg",
+  "nv-13.jpg",
+  "nv-14.jpg",
+  "nv-15.jpg",
+  "nv-16.jpg",
+  "nv-17.jpg",
+  "nv-18.mp4",
+  "nv-19.jpg",
+  "nv-20.jpg",
+  "nv-21.mp4",
+  "nv-22.jpg",
+  "nv-23.jpg",
+  "nv-24.mp4",
+  "nv-25.mp4",
+  "nv-26.jpg",
 ];
 
 const isVideo = (file: string) => /\.(mp4|mov|webm)$/i.test(file);
