@@ -7,8 +7,17 @@ set -euo pipefail
 : "${SUPABASE_URL:?Set SUPABASE_URL to the Supabase Session pooler string}"
 : "${BACKUP_DIR:?Set BACKUP_DIR to the folder named netvent_db inside the August backup}"
 
+# Safety checks before touching anything
+[ -f "$BACKUP_DIR/toc.dat" ] || { echo "STOP: BACKUP_DIR does not look like the netvent_db backup folder (no toc.dat inside)."; exit 1; }
+if [ "$(printf '%s' "$SUPABASE_URL" | tr -cd '@' | wc -c | tr -d ' ')" != "1" ]; then
+  echo "STOP: the connection string must contain exactly one @ sign. Your password probably has an @ or # in it."
+  echo "      Reset the Supabase password to letters and numbers only and try again."; exit 1
+fi
+psql "$SUPABASE_URL" -Atc "select 'connected to ' || current_database()" || { echo "STOP: cannot connect to Supabase. Check the password."; exit 1; }
+
 echo "1/4  Creating tables"
-DATABASE_URL="$SUPABASE_URL" pnpm --filter @workspace/db push-force
+pnpm install --prod=false >/dev/null 2>&1 || true
+DATABASE_URL="$SUPABASE_URL" pnpm --filter @workspace/db exec drizzle-kit push --force --config ./drizzle.config.ts
 
 echo "2/4  Loading the August backup (some harmless warnings are normal)"
 pg_restore --no-owner --no-privileges --data-only -d "$SUPABASE_URL" "$BACKUP_DIR" || true
