@@ -309,7 +309,7 @@ function FoundersDesk() {
           <FounderCard
             name="Vedant Kasat" title="Co-Founder" delay={150}
             quote="Every event has taught me one thing: people aren't just looking for certificates or networking. They're looking for genuine connections. That's what we're trying to build with NetVent."
-            photoSrc="/founders/vedant.jpg" face="52% 24%"
+            photoSrc="/founders/vedant.jpg" face="50% 12%" zoom={1}
           />
         </div>
       </div>
