@@ -200,20 +200,20 @@ export default function Gallery() {
   return (
     <AppLayout>
       {/* Header */}
-      <div className="pt-14 md:pt-16 pb-2 md:pb-3 px-4 text-center" style={{ background: LIGHT_BLUE }}>
+      <div className="pt-14 md:pt-16 pb-0 px-4 text-center" style={{ background: LIGHT_BLUE }}>
         <h1
           className="font-heading font-bold mb-3"
           style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: NAVY }}
         >
           Gallery
         </h1>
-        <p className="text-lg max-w-xl mx-auto" style={{ color: "#4A5568" }}>
+        <p className="text-lg max-w-xl mx-auto mb-5" style={{ color: "#4A5568" }}>
           Real moments from real events. This is what Parivaar looks like.
         </p>
       </div>
 
       {/* Masonry Grid */}
-      <section className="pt-4 md:pt-5 pb-14 md:pb-16 px-4" style={{ background: LIGHT_BLUE }}>
+      <section className="pt-0 md:pt-0 pb-14 md:pb-16 px-4" style={{ background: LIGHT_BLUE }}>
         <div className="container mx-auto max-w-6xl">
           <div className="gallery-masonry">
             {columns.map((col, ci) => (
