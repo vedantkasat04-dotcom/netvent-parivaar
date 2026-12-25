@@ -129,7 +129,7 @@ function HeroSection() {
 
         <h1 aria-label="Parivaar" className="font-heading" style={{
           color: CREAM, fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.01em",
-          fontSize: "clamp(2.6rem, 10.5vw, 8.2rem)", margin: 0,
+          fontSize: "clamp(2.2rem, 8.5vw, 6.8rem)", margin: "0 0 clamp(2rem, 7vh, 4.5rem)",
         }}>
           {word.map((ch, i) => (
             <span key={i} aria-hidden="true" className="nv-drop" style={{ animationDelay: `${300 + i * 75}ms` }}>{ch}</span>
