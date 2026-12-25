@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar, MapPin, Users, Award, Mic, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 
-const TEAL = "#3FA796";
+const TEAL = "#00CCC4";
 
 // Parse metadata out of the event description
 function parseEventMeta(description: string | null | undefined) {
@@ -136,7 +136,7 @@ export default function Events() {
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center"
-                            style={{ background: "linear-gradient(135deg, #0E1B2A, #3FA796)" }}>
+                            style={{ background: "linear-gradient(135deg, #0E1B2A, #00CCC4)" }}>
                             <Calendar className="w-12 h-12 opacity-30 text-white" />
                           </div>
                         )}
@@ -224,7 +224,7 @@ export default function Events() {
                           {event.id !== MUN3_ID && (
                             <Link href={`/events/${event.id}`}>
                               <button className="flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold border transition-colors"
-                                style={{ borderColor: "#3FA796", color: "#3FA796", background: "transparent" }}>
+                                style={{ borderColor: "#00CCC4", color: "#00CCC4", background: "transparent" }}>
                                 View Details
                               </button>
                             </Link>

@@ -24,7 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
-const TEAL = "#3FA796";
+const TEAL = "#00CCC4";
 const NAVY = "#0E1B2A";
 
 const SCHOOL_CLASSES = ["8th", "9th", "10th", "11th", "12th"];

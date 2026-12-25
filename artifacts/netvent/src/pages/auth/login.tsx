@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
-const TEAL = "#3FA796";
+const TEAL = "#00CCC4";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),

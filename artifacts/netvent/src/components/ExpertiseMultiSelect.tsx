@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import type { Expertise } from "@workspace/api-client-react";
 import { filterSkills } from "@/lib/skill-search";
 
-const TEAL = "#3FA796";
+const TEAL = "#00CCC4";
 
 interface ExpertiseMultiSelectProps {
   options: Expertise[];

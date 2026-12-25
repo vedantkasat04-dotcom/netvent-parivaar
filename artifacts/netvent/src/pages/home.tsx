@@ -18,7 +18,7 @@ const HERO_IMAGES = [
 const NAVY = "#0A1628";
 const CREAM = "#F6F4EE";
 const GOLD = "#D4A017";
-const TEAL = "#3FA796";
+const TEAL = "#00CCC4";
 const INK = "#0E1B2A";
 const BODY = "#4A5568";
 
@@ -117,19 +117,19 @@ function HeroSection() {
         />
       ))}
       {/* dark layers so the words are easy to read */}
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(10,22,40,0.55) 0%, rgba(10,22,40,0.35) 35%, rgba(10,22,40,0.92) 100%)" }} />
-      <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(10,22,40,0.65) 0%, rgba(10,22,40,0) 70%)" }} />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(10,22,40,0.35) 0%, rgba(10,22,40,0.1) 40%, rgba(10,22,40,0.85) 100%)" }} />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(10,22,40,0.45) 0%, rgba(10,22,40,0) 60%)" }} />
 
       <div className="relative container mx-auto px-5 flex flex-col justify-end"
         style={{ minHeight: "100svh", paddingTop: "130px", paddingBottom: "clamp(48px, 8vh, 88px)" }}>
 
-        <p className="nv-hand" style={{ color: GOLD, fontSize: "clamp(1.9rem, 4.5vw, 3rem)", lineHeight: 1, marginBottom: "0.4rem", transform: "rotate(-2deg)", transformOrigin: "left bottom" }}>
+        <p className="nv-hand" style={{ color: GOLD, fontSize: "clamp(1.6rem, 3.5vw, 2.4rem)", lineHeight: 1, marginBottom: "0.4rem", transform: "rotate(-2deg)", transformOrigin: "left bottom" }}>
           Bharat ka apna
         </p>
 
         <h1 aria-label="Parivaar" className="font-heading" style={{
-          color: CREAM, fontWeight: 800, lineHeight: 0.9, letterSpacing: "-0.03em",
-          fontSize: "clamp(3.4rem, 15.5vw, 12.5rem)", margin: 0,
+          color: CREAM, fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.01em",
+          fontSize: "clamp(2.6rem, 10.5vw, 8.2rem)", margin: 0,
         }}>
           {word.map((ch, i) => (
             <span key={i} aria-hidden="true" className="nv-drop" style={{ animationDelay: `${300 + i * 75}ms` }}>{ch}</span>
@@ -249,9 +249,6 @@ function WhatIsNetVent() {
         <div ref={right.ref} style={right.style} className="relative mx-auto w-full max-w-[520px]">
           <img src="/gallery/gallery-04.jpg" alt="NetVent Model UN delegates"
             className="w-full object-cover shadow-xl" style={{ aspectRatio: "5/4", borderRadius: "1.6rem" }} />
-          <img src="/gallery/nv-04.jpg" alt="A delegate speaking at NetVent MUN"
-            className="absolute object-cover shadow-2xl"
-            style={{ width: "44%", aspectRatio: "4/5", right: "-4%", bottom: "-12%", borderRadius: "1.2rem", border: `6px solid ${CREAM}`, objectPosition: "50% 30%" }} />
         </div>
       </div>
     </section>
@@ -269,7 +266,7 @@ function FounderCard({ name, title, quote, photoSrc, face, delay, zoom = 1.18 }:
   return (
     <div ref={reveal.ref} style={reveal.style} className="text-center md:text-left">
       <div className="mx-auto md:mx-0 overflow-hidden"
-        style={{ width: "min(100%, 300px)", aspectRatio: "4/5", borderRadius: "999px 999px 28px 28px", background: "linear-gradient(135deg, #1a3040, #3FA796)" }}>
+        style={{ width: "min(100%, 300px)", aspectRatio: "4/5", borderRadius: "999px 999px 28px 28px", background: "linear-gradient(135deg, #1a3040, #00CCC4)" }}>
         {!imgErr ? (
           <img src={photoSrc} alt={name} onError={() => setImgErr(true)}
             className="w-full h-full object-cover"

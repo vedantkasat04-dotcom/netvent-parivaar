@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Calendar, MapPin } from "lucide-react";
 import { HIDDEN_EVENT_IDS } from "@/lib/event-config";
 
-const TEAL = "#3FA796";
+const TEAL = "#00CCC4";
 const NAVY = "#0E1B2A";
 
 export default function EventDetail() {

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Eye, EyeOff, CheckCircle, XCircle } from "lucide-react";
 
-const TEAL = "#3FA796";
+const TEAL = "#00CCC4";
 
 export default function ResetPassword() {
   const [, setLocation] = useLocation();

@@ -4,7 +4,7 @@ import { Navbar } from "./Navbar";
 import { ScrollReminder } from "./ScrollReminder";
 import { Instagram, Mail } from "lucide-react";
 
-const TEAL = "#3FA796";
+const TEAL = "#00CCC4";
 
 const INSTAGRAM_HANDLES = [
   { handle: "netvent_parivaar", url: "https://instagram.com/netvent_parivaar" },
@@ -114,7 +114,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 style={{ color: "rgba(255,255,255,0.6)" }}
               >
                 <Mail className="w-4 h-4" style={{ color: "rgba(255,255,255,0.35)" }} />
-                <span className="group-hover:text-[#3FA796] transition-colors">
+                <span className="group-hover:text-[#00CCC4] transition-colors">
                   netventparivaar@gmail.com
                 </span>
               </a>
@@ -133,7 +133,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   <li key={href}>
                     <a
                       href={href}
-                      className="text-sm transition-colors hover:text-[#3FA796]"
+                      className="text-sm transition-colors hover:text-[#00CCC4]"
                       style={{ color: "rgba(255,255,255,0.6)" }}
                     >
                       {label}
@@ -162,10 +162,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
                       style={{ color: "rgba(255,255,255,0.65)" }}
                     >
                       <Instagram
-                        className="w-4 h-4 flex-shrink-0 transition-colors group-hover:text-[#3FA796]"
+                        className="w-4 h-4 flex-shrink-0 transition-colors group-hover:text-[#00CCC4]"
                         style={{ color: "rgba(255,255,255,0.35)" }}
                       />
-                      <span className="group-hover:text-[#3FA796] transition-colors">
+                      <span className="group-hover:text-[#00CCC4] transition-colors">
                         @{handle}
                       </span>
                     </a>

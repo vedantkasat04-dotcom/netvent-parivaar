@@ -18,7 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { ChevronDown, Check } from "lucide-react";
 
-const TEAL = "#3FA796";
+const TEAL = "#00CCC4";
 const NAVY = "#0E1B2A";
 const LIGHT_BLUE = "#F6F4EE";
 
@@ -84,7 +84,7 @@ export default function Parivaar() {
                 <button type="button" className="h-12 w-full flex items-center justify-between gap-2 px-3 bg-white rounded-xl text-sm text-left"
                   style={{ boxShadow: "0 0 0 1px rgba(63,167,150,0.2)" }}>
                   <span className="flex items-center gap-2 min-w-0">
-                    <Briefcase className="w-4 h-4 shrink-0" style={{ color: "#3FA796" }} />
+                    <Briefcase className="w-4 h-4 shrink-0" style={{ color: "#00CCC4" }} />
                     <span className="truncate">{expertiseFilter ? (expertiseData?.data?.find(s => s.id === expertiseFilter)?.name ?? "All Skills") : "All Skills"}</span>
                   </span>
                   <ChevronDown className="w-4 h-4 shrink-0 opacity-50" />
@@ -158,7 +158,7 @@ export default function Parivaar() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-bold text-base leading-tight transition-colors group-hover:text-[#3FA796] truncate" style={{ color: NAVY }}>
+                          <h3 className="font-bold text-base leading-tight transition-colors group-hover:text-[#00CCC4] truncate" style={{ color: NAVY }}>
                             {member.name}
                           </h3>
                           {member.city && (

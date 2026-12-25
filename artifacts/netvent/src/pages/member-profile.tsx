@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MapPin, GraduationCap, Mail, Phone, Lock, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
-const TEAL = "#3FA796";
+const TEAL = "#00CCC4";
 const NAVY = "#0E1B2A";
 const LIGHT_BLUE = "#F6F4EE";
 
