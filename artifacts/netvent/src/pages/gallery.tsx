@@ -200,7 +200,7 @@ export default function Gallery() {
   return (
     <AppLayout>
       {/* Header */}
-      <div className="py-14 md:py-16 px-4 text-center" style={{ background: LIGHT_BLUE }}>
+      <div className="pt-14 md:pt-16 pb-2 md:pb-3 px-4 text-center" style={{ background: LIGHT_BLUE }}>
         <h1
           className="font-heading font-bold mb-3"
           style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: NAVY }}
@@ -213,7 +213,7 @@ export default function Gallery() {
       </div>
 
       {/* Masonry Grid */}
-      <section className="py-14 md:py-16 px-4" style={{ background: LIGHT_BLUE }}>
+      <section className="pt-4 md:pt-5 pb-14 md:pb-16 px-4" style={{ background: LIGHT_BLUE }}>
         <div className="container mx-auto max-w-6xl">
           <div className="gallery-masonry">
             {columns.map((col, ci) => (
