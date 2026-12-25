@@ -123,7 +123,7 @@ function HeroSection() {
       <div className="relative container mx-auto px-5 flex flex-col justify-end"
         style={{ minHeight: "100svh", paddingTop: "130px", paddingBottom: "clamp(48px, 8vh, 88px)" }}>
 
-        <div className="absolute" style={{ top: "calc(76px + clamp(28px, 6vh, 64px))", left: "1.25rem", right: "1.25rem" }}>
+        <div className="absolute" style={{ top: "calc(76px + clamp(14px, 2.5vh, 28px))", left: "1.25rem", right: "1.25rem" }}>
         <p className="nv-hand" style={{ color: GOLD, fontSize: "clamp(1.6rem, 3.5vw, 2.4rem)", lineHeight: 1, marginBottom: "0.4rem", transform: "rotate(-2deg)", transformOrigin: "left bottom" }}>
           Bharat ka apna
         </p>
