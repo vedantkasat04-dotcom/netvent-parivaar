@@ -13,6 +13,10 @@ import { Button } from "@/components/ui/button";
 import { Search, MapPin, Briefcase, Phone, Mail, Lock } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { INDIA_CITIES } from "@/lib/india-cities";
+import { filterSkills } from "@/lib/skill-search";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { ChevronDown, Check } from "lucide-react";
 
 const TEAL = "#3FA796";
 const NAVY = "#0E1B2A";
@@ -23,6 +27,8 @@ export default function Parivaar() {
   const [search, setSearch] = useState("");
   const [cityFilter, setCityFilter] = useState("");
   const [expertiseFilter, setExpertiseFilter] = useState("");
+  const [skillOpen, setSkillOpen] = useState(false);
+  const [skillSearch, setSkillSearch] = useState("");
   const [availableOnly, setAvailableOnly] = useState(false);
 
   const params = {
@@ -73,18 +79,40 @@ export default function Parivaar() {
               </SelectContent>
             </Select>
 
-            <Select value={expertiseFilter || "all"} onValueChange={val => setExpertiseFilter(val === "all" ? "" : val)}>
-              <SelectTrigger className="h-12 bg-white rounded-xl border-0" style={{ boxShadow: "0 0 0 1px rgba(63,167,150,0.2)" }}>
-                <div className="flex items-center">
-                  <Briefcase className="w-4 h-4 mr-2" style={{ color: "rgba(74,85,104,0.5)" }} />
-                  <SelectValue placeholder="All Skills" />
-                </div>
-              </SelectTrigger>
-              <SelectContent className="max-h-72">
-                <SelectItem value="all">All Skills</SelectItem>
-                {expertiseData?.data?.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <Popover open={skillOpen} onOpenChange={(o) => { setSkillOpen(o); if (!o) setSkillSearch(""); }}>
+              <PopoverTrigger asChild>
+                <button type="button" className="h-12 w-full flex items-center justify-between gap-2 px-3 bg-white rounded-xl text-sm text-left"
+                  style={{ boxShadow: "0 0 0 1px rgba(63,167,150,0.2)" }}>
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Briefcase className="w-4 h-4 shrink-0" style={{ color: "#3FA796" }} />
+                    <span className="truncate">{expertiseFilter ? (expertiseData?.data?.find(s => s.id === expertiseFilter)?.name ?? "All Skills") : "All Skills"}</span>
+                  </span>
+                  <ChevronDown className="w-4 h-4 shrink-0 opacity-50" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                <Command shouldFilter={false}>
+                  <CommandInput placeholder="Search skills (try cooking, AI video, editing)…" value={skillSearch} onValueChange={setSkillSearch} />
+                  <CommandList className="max-h-72">
+                    <CommandEmpty>No skill found.</CommandEmpty>
+                    <CommandGroup>
+                      {!skillSearch && (
+                        <CommandItem value="all" onSelect={() => { setExpertiseFilter(""); setSkillOpen(false); }}>
+                          <Check className={`mr-2 h-4 w-4 ${expertiseFilter ? "opacity-0" : "opacity-100"}`} />
+                          All Skills
+                        </CommandItem>
+                      )}
+                      {filterSkills(expertiseData?.data ?? [], skillSearch).map(s => (
+                        <CommandItem key={s.id} value={s.name} onSelect={() => { setExpertiseFilter(s.id); setSkillOpen(false); }}>
+                          <Check className={`mr-2 h-4 w-4 ${expertiseFilter === s.id ? "opacity-100" : "opacity-0"}`} />
+                          {s.name}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
           </div>
 
           <div className="flex items-center gap-2.5 mt-4">

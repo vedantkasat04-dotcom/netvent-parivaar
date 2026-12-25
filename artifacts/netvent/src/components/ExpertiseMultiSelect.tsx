@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { Expertise } from "@workspace/api-client-react";
+import { filterSkills } from "@/lib/skill-search";
 
 const TEAL = "#3FA796";
 
@@ -19,6 +20,7 @@ interface ExpertiseMultiSelectProps {
 
 export function ExpertiseMultiSelect({ options, value, onChange, max = 3 }: ExpertiseMultiSelectProps) {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
   const selected = options.filter((o) => value.includes(o.id));
   const atMax = value.length >= max;
 
@@ -32,7 +34,7 @@ export function ExpertiseMultiSelect({ options, value, onChange, max = 3 }: Expe
 
   return (
     <div className="space-y-2">
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSearch(""); }}>
         <PopoverTrigger asChild>
           <Button
             type="button"
@@ -49,12 +51,12 @@ export function ExpertiseMultiSelect({ options, value, onChange, max = 3 }: Expe
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-          <Command>
-            <CommandInput placeholder="Search skills…" />
+          <Command shouldFilter={false}>
+            <CommandInput placeholder="Search skills (try cooking, AI video, editing)…" value={search} onValueChange={setSearch} />
             <CommandList>
               <CommandEmpty>No skill found.</CommandEmpty>
               <CommandGroup>
-                {options.map((opt) => {
+                {filterSkills(options, search).map((opt) => {
                   const isSelected = value.includes(opt.id);
                   const disabled = !isSelected && atMax;
                   return (
