@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { MAIN_EVENT, registerLinkProps } from "@/lib/event-config";
+import { MAIN_EVENT, registerLinkProps, HIDDEN_EVENT_IDS } from "@/lib/event-config";
 import { useListEvents } from "@workspace/api-client-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -79,20 +79,17 @@ const MUN3_ID = "netvent-mun-3-vadodara";
 
 export default function Events() {
   const [tab, setTab] = useState<"UPCOMING" | "PAST">("UPCOMING");
+  const [posterOpen, setPosterOpen] = useState(false);
   const { data: rawEvents, isLoading } = useListEvents({ status: tab });
-  const HIDDEN_EVENT_IDS = [
-    "0c915525-59ed-437c-896d-d043d5535c63", // NetVentrepreneur Vadodara
-    "5f2d26cc-cec9-4e89-8692-9d8097513951", // NetVent Ahmedabad
-  ];
   const baseList = (rawEvents?.data ?? []).filter((e) => !HIDDEN_EVENT_IDS.includes(e.id));
   const mun3 = {
     id: MUN3_ID,
     title: MAIN_EVENT.name,
     description: null,
-    venue: "Vadodara",
+    venue: MAIN_EVENT.venue,
     eventDate: null,
     status: "UPCOMING",
-    coverImageUrl: null,
+    coverImageUrl: "/events/mun-3-banner.jpg",
   } as any;
   const eventsData = { data: tab === "UPCOMING" ? [mun3, ...baseList] : baseList };
 
@@ -134,7 +131,8 @@ export default function Events() {
                           <img
                             src={event.coverImageUrl}
                             alt={event.title}
-                            className="w-full h-full object-cover"
+                            className={`w-full h-full object-cover ${event.id === MUN3_ID ? "cursor-zoom-in" : ""}`}
+                            onClick={event.id === MUN3_ID ? () => setPosterOpen(true) : undefined}
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center"
@@ -156,17 +154,21 @@ export default function Events() {
                         <h3 className="font-heading font-bold text-xl mb-2 line-clamp-2">
                           {event.title}
                         </h3>
-                        {isUpcoming && event.eventDate && event.id === "0c915525-59ed-437c-896d-d043d5535c63" && (
-                          <p className="text-sm font-medium mb-3" style={{ color: "#3FA796" }}>
-                            31st October - 1st November 2026
-                          </p>
-                        )}
 
                         {isUpcoming ? (
                           /* Upcoming: simple description only */
-                          <div className="text-sm text-muted-foreground leading-relaxed">
-
-                          </div>
+                          event.id === MUN3_ID ? (
+                            <div className="space-y-2 text-sm">
+                              <p className="font-semibold" style={{ color: "#B8860B" }}>{MAIN_EVENT.dates}</p>
+                              <p className="flex items-start text-muted-foreground">
+                                <MapPin className="w-4 h-4 mr-2.5 mt-0.5 flex-shrink-0 text-primary" />
+                                <span className="leading-snug">{MAIN_EVENT.venue}</span>
+                              </p>
+                              <p className="text-muted-foreground">Early bird registrations are open.</p>
+                            </div>
+                          ) : (
+                            <div className="text-sm text-muted-foreground leading-relaxed" />
+                          )
                         ) : (
                           /* Past: full metadata */
                           <div className="space-y-2.5 text-sm text-muted-foreground">
@@ -228,17 +230,16 @@ export default function Events() {
                             </Link>
                           )}
                           {event.id === MUN3_ID && (
+                            <button onClick={() => setPosterOpen(true)}
+                              className="px-4 py-2.5 rounded-lg text-sm font-semibold border transition-colors"
+                              style={{ borderColor: "#D4A017", color: "#B8860B", background: "transparent" }}>
+                              View poster
+                            </button>
+                          )}
+                          {event.id === MUN3_ID && (
                             <a {...registerLinkProps} style={{ flex: 1 }}>
                               <button className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors"
                                 style={{ background: "#D4A017" }}>
-                                Register Now
-                              </button>
-                            </a>
-                          )}
-                          {event.id === "0c915525-59ed-437c-896d-d043d5535c63" && (
-                            <a href="https://forms.gle/TmSGLs4HdLvHTxKF9" target="_blank" rel="noopener noreferrer" style={{ flex: 1 }}>
-                              <button className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors"
-                                style={{ background: "#3FA796" }}>
                                 Register Now
                               </button>
                             </a>
@@ -261,6 +262,15 @@ export default function Events() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {posterOpen && (
+        <div onClick={() => setPosterOpen(false)}
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 cursor-zoom-out"
+          style={{ background: "rgba(5,10,20,0.88)" }}>
+          <img src="/events/mun-3-poster.jpg" alt="NetVent MUN 3.0 poster"
+            className="max-h-[92vh] max-w-full rounded-xl shadow-2xl" />
+        </div>
+      )}
     </AppLayout>
   );
 }

@@ -1,8 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
+
+
+/* Self-hosted fonts: Bricolage Grotesque (headings), Inter (text), Caveat (small handwritten notes) */
+@font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Caveat'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/caveat-latin-wght-normal.woff2') format('woff2-variations'); }
 
 @custom-variant dark (&:is(.dark *));
 
@@ -55,7 +60,8 @@
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);
-  --font-heading: 'Baloo 2', sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'Inter', sans-serif;
+  --font-hand: 'Caveat', cursive;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -71,13 +77,13 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  /* Background: soft light blue / pale mint */
-  --background: 180 31% 94%;
+  /* Background: warm off-white */
+  --background: 42 30% 95%;
   /* Foreground: deep navy */
   --foreground: 212 50% 11%;
 
-  --border: 180 15% 88%;
-  --input: 180 15% 88%;
+  --border: 40 14% 86%;
+  --input: 40 14% 86%;
   --ring: 170 45% 45%;
 
   /* Card: pure white for pop */
@@ -98,7 +104,7 @@
   --secondary-foreground: 0 0% 100%;
 
   /* Muted: soft blue-grey */
-  --muted: 180 20% 91%;
+  --muted: 40 18% 91%;
   --muted-foreground: 210 15% 45%;
 
   /* Accent: coral/pink for highlights */
@@ -164,5 +170,6 @@
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
+    letter-spacing: -0.02em;
   }
 }

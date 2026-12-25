@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Navbar } from "./Navbar";
 import { ScrollReminder } from "./ScrollReminder";
-import { Instagram, Mail, X } from "lucide-react";
+import { Instagram, Mail } from "lucide-react";
 
 const TEAL = "#3FA796";
 
@@ -10,7 +10,6 @@ const INSTAGRAM_HANDLES = [
   { handle: "netvent_parivaar", url: "https://instagram.com/netvent_parivaar" },
   { handle: "netvent_vadodara", url: "https://instagram.com/netvent_vadodara" },
   { handle: "netvent_ahmedabad", url: "https://instagram.com/netvent_ahmedabad" },
-  { handle: "netvent_pune", url: "https://instagram.com/netvent_pune" },
 ];
 
 const QUICK_LINKS = [
@@ -22,8 +21,6 @@ const QUICK_LINKS = [
   { label: "Join NetVent", href: "/join" },
 ];
 
-const GOOGLE_FORM_URL =
-  "https://docs.google.com/forms/d/e/1FAIpQLSfF8QTuGxV8Ce1nLf7wvtrP-QZBzFkb23RmndIb5ltQWzfJow/viewform?embedded=true";
 
 // ---------- Loading splash (once per session) ----------
 function LoadingSplash() {
@@ -56,7 +53,7 @@ function LoadingSplash() {
         position: "fixed",
         inset: 0,
         zIndex: 9999,
-        background: "#EAF4F4",
+        background: "#F6F4EE",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -87,96 +84,10 @@ function LoadingSplash() {
   );
 }
 
-// ---------- Event popup (once per session) ----------
-function NotifyPopup() {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (sessionStorage.getItem("nvp_event_popup_seen")) return;
-    const t = setTimeout(() => setOpen(true), 1500);
-    return () => clearTimeout(t);
-  }, []);
-
-  const close = () => {
-    sessionStorage.setItem("nvp_event_popup_seen", "1");
-    setOpen(false);
-  };
-
-  if (!open) return null;
-
-  return (
-    <div
-      onClick={close}
-      style={{
-        position: "fixed", inset: 0, zIndex: 1000,
-        background: "rgba(0,0,0,0.75)",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        padding: "20px",
-      }}
-    >
-      <div
-        onClick={e => e.stopPropagation()}
-        style={{
-          position: "relative",
-          maxWidth: 480,
-          width: "100%",
-          borderRadius: 20,
-          overflow: "hidden",
-          boxShadow: "0 25px 60px rgba(0,0,0,0.5)",
-        }}
-      >
-        {/* Close button */}
-        <button
-          onClick={close}
-          style={{
-            position: "absolute", top: 12, right: 12, zIndex: 10,
-            background: "rgba(0,0,0,0.5)", border: "none", borderRadius: "50%",
-            width: 32, height: 32, cursor: "pointer",
-            color: "white", fontSize: 18, lineHeight: "32px", textAlign: "center",
-          }}
-        >
-          ×
-        </button>
-
-        {/* Poster image */}
-        <img
-          src="/events/netventrepreneur-popup.jpg"
-          alt="NetVentrepreneur Vadodara"
-          style={{ width: "100%", display: "block" }}
-        />
-
-        {/* Register Now button */}
-        
-<a
-          href="https://forms.gle/TmSGLs4HdLvHTxKF9"
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={close}
-          style={{
-            display: "block",
-            background: "#3FA796",
-            color: "white",
-            textAlign: "center",
-            padding: "16px",
-            fontWeight: 700,
-            fontSize: 18,
-            textDecoration: "none",
-            letterSpacing: "0.05em",
-          }}
-        >
-          Register Now →
-        </a>
-      </div>
-    </div>
-  );
-}
-
-
 export function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <LoadingSplash />
-      {/* NotifyPopup disabled until MUN 3.0 poster is ready */}
 
       <Navbar />
       <ScrollReminder />

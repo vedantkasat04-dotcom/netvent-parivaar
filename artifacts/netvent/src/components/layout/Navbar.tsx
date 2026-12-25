@@ -86,7 +86,7 @@ export function Navbar() {
                 </Link>
                 <Link href="/dashboard">
                   <div className="h-9 w-9 rounded-full flex items-center justify-center overflow-hidden cursor-pointer transition-all hover:scale-105"
-                    style={{ border: `2px solid ${TEAL}`, background: "#EAF4F4" }}>
+                    style={{ border: `2px solid ${TEAL}`, background: "#F6F4EE" }}>
                     {user?.avatarUrl ? (
                       <img src={user.avatarUrl} alt={user.name} className="h-full w-full object-cover" />
                     ) : (
@@ -140,7 +140,7 @@ export function Navbar() {
         <nav
           className="absolute top-0 right-0 h-full w-72 flex flex-col pt-24 px-6 pb-8 transition-transform duration-300"
           style={{
-            background: "#EAF4F4",
+            background: "#F6F4EE",
             transform: mobileOpen ? "translateX(0)" : "translateX(100%)",
             pointerEvents: mobileOpen ? "auto" : "none",
             boxShadow: "-8px 0 40px rgba(14,27,42,0.15)",

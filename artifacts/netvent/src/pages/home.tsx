@@ -1,26 +1,26 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
-import { registerLinkProps } from "@/lib/event-config";
+import { MAIN_EVENT, registerLinkProps } from "@/lib/event-config";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { Button } from "@/components/ui/button";
-import { Users, MapPin, Heart, Calendar, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 // -----------------------------------------------------------------------------
-// HERO IMAGES — pointing to gallery photos in /public/gallery/
-// To change hero photos: upload naye photos to public/hero/ folder
-// and change the paths below (e.g. "/hero/hero-1.jpg")
+// HERO IMAGES: gallery photos in /public/gallery/ (to change, edit the paths below)
 // -----------------------------------------------------------------------------
 const HERO_IMAGES = [
-  { src: "/gallery/gallery-01.jpg", objectPosition: "50% 85%" },
-  { src: "/gallery/gallery-02.jpg", objectPosition: "50% 80%" },
-  { src: "/gallery/gallery-03.jpg", objectPosition: "50% 75%" },
-  { src: "/gallery/hero-mun2.jpg", objectPosition: "50% 60%" },
+  { src: "/gallery/gallery-03.jpg", objectPosition: "50% 35%" },
+  { src: "/gallery/hero-mun2.jpg", objectPosition: "50% 55%" },
+  { src: "/gallery/gallery-02.jpg", objectPosition: "50% 40%" },
   { src: "/gallery/hero-spl.jpg", objectPosition: "50% 40%" },
+  { src: "/gallery/gallery-01.jpg", objectPosition: "50% 80%" },
 ];
 
+const NAVY = "#0A1628";
+const CREAM = "#F6F4EE";
+const GOLD = "#D4A017";
 const TEAL = "#3FA796";
-const NAVY = "#0E1B2A";
-const LIGHT_BLUE = "#EAF4F4";
+const INK = "#0E1B2A";
+const BODY = "#4A5568";
 
 const SPONSORS = [
   "Harsha Engineers",
@@ -34,7 +34,8 @@ const SPONSORS = [
   "Neutron Jeans",
 ];
 
-function useFadeUp(delay = 0) {
+// Gentle reveal for a whole block (used once per section, not for every line)
+function useReveal(delay = 0) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -42,20 +43,20 @@ function useFadeUp(delay = 0) {
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) { setTimeout(() => setVisible(true), delay); observer.disconnect(); } },
-      { threshold: 0.1 }
+      { threshold: 0.12 }
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, [delay]);
   const style: React.CSSProperties = {
     opacity: visible ? 1 : 0,
-    transform: visible ? "translateY(0)" : "translateY(28px)",
-    transition: `opacity 0.65s ease, transform 0.65s ease`,
+    transform: visible ? "translateY(0)" : "translateY(22px)",
+    transition: "opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.7,.2,1)",
   };
   return { ref, style };
 }
 
-function useCountUp(target: number, suffix = "", duration = 2200) {
+function useCountUp(target: number, suffix = "", duration = 2000) {
   const ref = useRef<HTMLDivElement>(null);
   const [display, setDisplay] = useState("0");
   const hasRun = useRef(false);
@@ -68,19 +69,16 @@ function useCountUp(target: number, suffix = "", duration = 2200) {
           hasRun.current = true;
           const start = Date.now();
           const tick = () => {
-            const elapsed = Date.now() - start;
-            const p = Math.min(elapsed / duration, 1);
+            const p = Math.min((Date.now() - start) / duration, 1);
             const eased = 1 - Math.pow(1 - p, 3);
-            const val = Math.floor(eased * target);
-            setDisplay(val + (p < 1 ? "" : suffix));
-            if (p < 1) requestAnimationFrame(tick);
+            if (p < 1) { setDisplay(String(Math.floor(eased * target))); requestAnimationFrame(tick); }
             else setDisplay(target + suffix);
           };
           requestAnimationFrame(tick);
           observer.disconnect();
         }
       },
-      { threshold: 0.4 }
+      { threshold: 0.5 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -88,348 +86,297 @@ function useCountUp(target: number, suffix = "", duration = 2200) {
   return { ref, display };
 }
 
+// ---------------------------------------------------------------------------
+// 1. HERO
+// ---------------------------------------------------------------------------
 function HeroSection() {
   const [current, setCurrent] = useState(0);
-  const [fading, setFading] = useState(false);
-
-  const goTo = useCallback((idx: number) => {
-    setFading(true);
-    setTimeout(() => { setCurrent(idx); setFading(false); }, 380);
-  }, []);
-
-  const prev = useCallback(() => goTo((current - 1 + HERO_IMAGES.length) % HERO_IMAGES.length), [current, goTo]);
-  const next = useCallback(() => goTo((current + 1) % HERO_IMAGES.length), [current, goTo]);
 
   useEffect(() => {
-    const t = setInterval(() => setCurrent(c => (c + 1) % HERO_IMAGES.length), 6000);
+    const t = setInterval(() => setCurrent((c) => (c + 1) % HERO_IMAGES.length), 6500);
     return () => clearInterval(t);
   }, []);
 
-  const badge = useFadeUp(0);
-  const headline = useFadeUp(150);
-  const ctas = useFadeUp(300);
+  const word = "PARIVAAR".split("");
 
   return (
-    <section style={{ background: LIGHT_BLUE }}>
-      <div className="relative w-full overflow-hidden">
+    <section className="relative overflow-hidden" style={{ background: NAVY, minHeight: "100svh" }}>
+      {HERO_IMAGES.map((img, i) => (
         <img
-          src={HERO_IMAGES[current].src}
-          alt="NetVent community"
-          className="w-full block"
+          key={img.src}
+          src={img.src}
+          alt=""
+          aria-hidden={i !== current}
+          className="absolute inset-0 w-full h-full object-cover"
           style={{
-            height: "clamp(62vh, 78vw, 92vh)",
-            objectFit: "cover",
-            objectPosition: HERO_IMAGES[current].objectPosition,
-            background: "#0E1B2A",
-            opacity: fading ? 0 : 1,
-            transition: "opacity 0.45s ease-in-out",
+            objectPosition: img.objectPosition,
+            opacity: i === current ? 1 : 0,
+            transform: i === current ? "scale(1.06)" : "scale(1)",
+            transition: "opacity 1.4s ease-in-out, transform 9s ease-out",
           }}
         />
-        <button onClick={prev} aria-label="Previous"
-          className="absolute left-3 md:left-8 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-9 h-9 md:w-12 md:h-12 rounded-full transition-all hover:scale-110 focus:outline-none"
-          style={{ background: "rgba(14,27,42,0.5)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,0.25)" }}>
-          <ChevronLeft className="w-5 h-5 text-white" />
-        </button>
-        <button onClick={next} aria-label="Next"
-          className="absolute right-3 md:right-8 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-9 h-9 md:w-12 md:h-12 rounded-full transition-all hover:scale-110 focus:outline-none"
-          style={{ background: "rgba(14,27,42,0.5)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,0.25)" }}>
-          <ChevronRight className="w-5 h-5 text-white" />
-        </button>
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
-          {HERO_IMAGES.map((_, i) => (
-            <button key={i} onClick={() => goTo(i)} aria-label={`Slide ${i + 1}`}
-              className="focus:outline-none transition-all duration-300"
-              style={{ width: i === current ? "28px" : "8px", height: "8px", borderRadius: "9999px",
-                background: i === current ? "#fff" : "rgba(255,255,255,0.5)" }} />
+      ))}
+      {/* dark layers so the words are easy to read */}
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(10,22,40,0.55) 0%, rgba(10,22,40,0.35) 35%, rgba(10,22,40,0.92) 100%)" }} />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(10,22,40,0.65) 0%, rgba(10,22,40,0) 70%)" }} />
+
+      <div className="relative container mx-auto px-5 flex flex-col justify-end"
+        style={{ minHeight: "100svh", paddingTop: "130px", paddingBottom: "clamp(48px, 8vh, 88px)" }}>
+
+        <p className="nv-hand" style={{ color: GOLD, fontSize: "clamp(1.9rem, 4.5vw, 3rem)", lineHeight: 1, marginBottom: "0.4rem", transform: "rotate(-2deg)", transformOrigin: "left bottom" }}>
+          Bharat ka apna
+        </p>
+
+        <h1 aria-label="Parivaar" className="font-heading" style={{
+          color: CREAM, fontWeight: 800, lineHeight: 0.9, letterSpacing: "-0.03em",
+          fontSize: "clamp(3.4rem, 15.5vw, 12.5rem)", margin: 0,
+        }}>
+          {word.map((ch, i) => (
+            <span key={i} aria-hidden="true" className="nv-drop" style={{ animationDelay: `${300 + i * 75}ms` }}>{ch}</span>
           ))}
-        </div>
-      </div>
+        </h1>
 
-      <div className="container mx-auto px-4 pt-10 md:pt-14 pb-16 md:pb-20 text-center max-w-3xl">
-        <div ref={badge.ref} style={badge.style} className="mb-6 md:mb-8 flex justify-center">
-          <span className="inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold"
-            style={{ background: "rgba(255,255,255,0.9)", color: TEAL, border: `1.5px solid rgba(63,167,150,0.3)`, boxShadow: "0 2px 12px rgba(63,167,150,0.12)" }}>
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-60" style={{ background: TEAL }} />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5" style={{ background: TEAL }} />
-            </span>
-            Bharat ka apna Parivaar
-          </span>
-        </div>
+        <p className="nv-rise" style={{ color: "rgba(246,244,238,0.85)", fontSize: "clamp(1.05rem, 2vw, 1.4rem)", maxWidth: "34rem", marginTop: "1.4rem", lineHeight: 1.5, animationDelay: "1100ms" }}>
+          India's youth community for events, ideas and people worth knowing.
+        </p>
 
-        <div ref={headline.ref} style={headline.style}>
-          <h1 className="font-heading font-bold leading-tight mb-8 md:mb-10" style={{ fontSize: "clamp(1.75rem, 5vw, 3.5rem)", color: NAVY }}>
-            Where Bharat's Youth Interact to<br />Connect, Collaborate, and Lead.
-          </h1>
-        </div>
-
-        <div ref={ctas.ref} style={ctas.style} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link href="/join">
-            <Button size="lg" className="w-full sm:w-auto rounded-full px-8 h-13 text-base font-semibold text-white transition-all hover:scale-105 hover:shadow-lg"
-              style={{ background: TEAL, border: "none", height: "52px" }}>
-              Join the Parivaar →
-            </Button>
-          </Link>
-          <Link href="/events">
-            <Button size="lg" variant="outline" className="w-full sm:w-auto rounded-full px-8 h-13 text-base font-semibold transition-all hover:scale-105"
-              style={{ background: "#fff", color: TEAL, borderColor: TEAL, height: "52px" }}>
-              Explore Events
-            </Button>
-          </Link>
-          <a {...registerLinkProps}>
-            <Button size="lg" className="w-full sm:w-auto rounded-full px-8 h-13 text-base font-semibold text-white transition-all hover:scale-105 hover:shadow-lg"
-              style={{ background: "#D4A017", border: "none", height: "52px" }}>
-              🚀 Register for NetVent MUN 3.0
-            </Button>
+        <div className="nv-rise flex flex-wrap items-center gap-x-7 gap-y-4" style={{ marginTop: "2rem", animationDelay: "1300ms" }}>
+          <a {...registerLinkProps}
+            className="inline-flex items-center gap-2 rounded-full font-semibold transition-transform hover:-translate-y-0.5"
+            style={{ background: GOLD, color: NAVY, padding: "0.95rem 1.8rem", fontSize: "1.02rem" }}>
+            Register for {MAIN_EVENT.shortName} <ArrowRight className="w-4 h-4" />
           </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function StatItem({ icon, value, suffix, label, delay }: { icon: React.ReactNode; value: number; suffix: string; label: string; delay: number }) {
-  const { ref, display } = useCountUp(value, suffix);
-  const fade = useFadeUp(delay);
-  return (
-    <div ref={(el) => { (ref as any).current = el; (fade.ref as any).current = el; }}
-      style={{ ...fade.style, textAlign: "center" }}>
-      <div className="mx-auto mb-4 flex items-center justify-center w-14 h-14 rounded-2xl"
-        style={{ background: "rgba(63,167,150,0.15)" }}>
-        <span style={{ color: TEAL }}>{icon}</span>
-      </div>
-      <div className="font-heading font-bold mb-2" style={{ fontSize: "clamp(2.2rem, 5vw, 3rem)", color: "#fff" }}>
-        {display}
-      </div>
-      <p className="text-sm font-medium uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.6)" }}>{label}</p>
-    </div>
-  );
-}
-
-function StatsBanner() {
-  const title = useFadeUp(0);
-  const sub = useFadeUp(100);
-  return (
-    <section className="py-20 px-4" style={{ background: "linear-gradient(135deg, #0E1B2A 0%, #1a3040 60%, #0E1B2A 100%)" }}>
-      <div className="container mx-auto">
-        <div ref={title.ref} style={{ ...title.style, textAlign: "center", marginBottom: "8px" }}>
-          <h2 className="font-heading font-bold text-3xl md:text-4xl text-white">Our Impact So Far</h2>
-        </div>
-        <div ref={sub.ref} style={{ ...sub.style, textAlign: "center", marginBottom: "56px" }}>
-          <p className="text-base" style={{ color: "rgba(255,255,255,0.5)" }}>Real numbers. Real connections. Real Parivaar.</p>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
-          <StatItem icon={<Users className="w-7 h-7" />} value={1000} suffix="+" label="Youth Connected" delay={0} />
-          <StatItem icon={<MapPin className="w-7 h-7" />} value={3} suffix="" label="Cities Covered" delay={100} />
-          <StatItem icon={<Heart className="w-7 h-7" />} value={75} suffix="+" label="Parivaar Members" delay={200} />
-          <StatItem icon={<Calendar className="w-7 h-7" />} value={4} suffix="" label="Events Organised" delay={300} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function WhatIsNetVent() {
-  const h = useFadeUp(0);
-  const p1 = useFadeUp(100);
-  const p2 = useFadeUp(200);
-  const p3 = useFadeUp(300);
-  const h2 = useFadeUp(400);
-  const p4 = useFadeUp(500);
-  const p5 = useFadeUp(600);
-  const closing = useFadeUp(700);
-
-  return (
-    <section className="py-24 px-4" style={{ background: "#F0F9F8" }}>
-      <div className="container mx-auto max-w-2xl">
-        <div ref={h.ref} style={{ ...h.style, textAlign: "center", marginBottom: "40px" }}>
-          <h2 className="font-heading font-bold mb-4" style={{ fontSize: "clamp(2rem, 4vw, 2.75rem)", color: NAVY }}>
-            What is <em style={{ color: TEAL, fontStyle: "italic" }}>NetVent</em>?
-          </h2>
-          <p className="text-xl font-semibold" style={{ color: TEAL, fontStyle: "italic" }}>
-            Networking through Events.
-          </p>
+          <Link href="/join" className="font-semibold underline underline-offset-[6px] decoration-1 transition-colors hover:text-white"
+            style={{ color: "rgba(246,244,238,0.9)", fontSize: "1.02rem" }}>
+            Join the Parivaar
+          </Link>
         </div>
 
-        <div className="space-y-6 text-base md:text-lg leading-relaxed" style={{ color: "#4A5568" }}>
-          <div ref={p1.ref} style={p1.style}>
-            <p>We design and host academic and co-curricular experiences, ranging from high-energy Model UN conferences to community nights and specialised activities. Every event we put together has one main goal in mind: bringing the right people together.</p>
-          </div>
+        <p className="nv-rise" style={{ color: "rgba(246,244,238,0.6)", fontSize: "0.9rem", marginTop: "1.6rem", animationDelay: "1500ms" }}>
+          {MAIN_EVENT.dates} &nbsp;·&nbsp; {MAIN_EVENT.venue}
+        </p>
 
-          <div ref={p2.ref} style={p2.style}>
-            <p>We take traditional gatherings and turn them into spaces where real ideas are shared and conversations actually mean something. Every room we set up is meant to connect what you learn in theory with what you do in the real world, making sure every chat you have could lead to your next big collaboration.</p>
-          </div>
-
-          <div ref={p3.ref} style={p3.style}>
-            <p className="font-semibold text-xl" style={{ color: NAVY }}>The right people. The right rooms. The right conversations.</p>
-          </div>
-        </div>
-
-        <div ref={h2.ref} style={{ ...h2.style, textAlign: "center", marginTop: "72px", marginBottom: "32px" }}>
-          <h3 className="font-heading font-bold mb-3" style={{ fontSize: "clamp(1.6rem, 3.5vw, 2.25rem)", color: NAVY }}>
-            Welcome to the <em style={{ color: TEAL, fontStyle: "italic" }}>Parivaar</em>
-          </h3>
-        </div>
-
-        <div className="space-y-6 text-base md:text-lg leading-relaxed" style={{ color: "#4A5568" }}>
-          <div ref={p4.ref} style={p4.style}>
-            <p>We are building much more than just a platform for events. We are a Parivaar, a youth community that works with the ambition of professionals while supporting each other like a family. At NetVent Parivaar, you never just attend an event and go home. You become part of a network that stays with you.</p>
-          </div>
-
-          <div ref={p5.ref} style={p5.style}>
-            <p>That means having a group of peers who actually celebrate your wins, help you out through challenges, and push you to reach your full potential. We want to move away from networking that feels forced or transactional. Instead, we focus on building genuine relationships, so that long after the event is over, you still have a community standing right by your side.</p>
-          </div>
-
-          <div ref={closing.ref} style={{ ...closing.style, textAlign: "center", paddingTop: "24px" }}>
-            <p className="font-bold italic" style={{ fontSize: "clamp(1.4rem, 3vw, 2rem)", color: TEAL }}>
-              It becomes your Parivaar.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function FounderCard({ name, title, quote, photoSrc, delay, objectPosition = "50% 20%" }: { name: string; title: string; quote: string; photoSrc: string; delay: number; objectPosition?: string }) {
-  const fade = useFadeUp(delay);
-  const [imgErr, setImgErr] = useState(false);
-
-  return (
-    <div ref={fade.ref} style={{ ...fade.style, height: "100%" }}>
-      <div className="group rounded-2xl overflow-hidden transition-all duration-400 hover:-translate-y-2 h-full flex flex-col"
-        style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "0 4px 32px rgba(0,0,0,0.25)" }}>
-        <div className="w-full overflow-hidden flex-shrink-0" style={{ aspectRatio: "4/3", background: "linear-gradient(135deg, #1a3040, #3FA796)" }}>
-          {!imgErr ? (
-            <img src={photoSrc} alt={name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ objectPosition }}
-              onError={() => setImgErr(true)} />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <span className="font-heading font-bold text-white" style={{ fontSize: "5rem", opacity: 0.3 }}>
-                {name.charAt(0)}
-              </span>
-            </div>
-          )}
-        </div>
-        <div className="p-7 flex-1 flex flex-col">
-          <h3 className="font-heading font-bold text-2xl text-white mb-1">{name}</h3>
-          <p className="text-sm font-semibold mb-5" style={{ color: TEAL }}>{title}</p>
-          <blockquote className="pl-4 italic leading-relaxed" style={{ color: "rgba(255,255,255,0.75)", borderLeft: `3px solid ${TEAL}`, fontSize: "0.95rem" }}>
-            "{quote}"
-          </blockquote>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function FoundersDesk() {
-  const h = useFadeUp(0);
-
-  return (
-    <section className="py-24 px-4" style={{ background: NAVY }}>
-      <div className="container mx-auto max-w-4xl">
-        <div className="text-center mb-16">
-          <div ref={h.ref} style={h.style}>
-            <h2 className="font-heading font-bold text-white" style={{ fontSize: "clamp(1.8rem, 4vw, 2.75rem)" }}>
-              From the Founders' Desk
-            </h2>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
-          <FounderCard
-            name="Parth Kasat"
-            title="Founder"
-            quote="NetVent began with a simple ideology: just as human evolution relied on the building of societies, today's youth need strong communities to come together and create something meaningful. Ultimately, we believe that true power lies in connection and networking."
-            photoSrc="/founders/parth.jpg"
-            delay={0}
-          />
-          <FounderCard
-            name="Vedant Kasat"
-            title="Co-Founder"
-            quote="Every event has taught me one thing: people aren't just looking for certificates or networking. They're looking for genuine connections. That's what we're trying to build with NetVent."
-            photoSrc="/founders/vedant.jpg" objectPosition="50% 15%"
-            delay={150}
-          />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function SponsorsCarousel() {
-  const label = useFadeUp(0);
-  const loop = [...SPONSORS, ...SPONSORS];
-
-  return (
-    <section className="py-16" style={{ background: "#F7FBFA", borderTop: "1px solid rgba(63,167,150,0.08)", borderBottom: "1px solid rgba(63,167,150,0.08)" }}>
-      <div className="container mx-auto px-4 mb-8">
-        <div ref={label.ref} style={{ ...label.style, textAlign: "center" }}>
-          <p className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: TEAL }}>
-            Trusted by
-          </p>
-        </div>
-      </div>
-
-      <div className="relative w-full overflow-hidden" style={{
-        maskImage: "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
-        WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
-      }}>
-        <div className="flex items-center gap-16 py-2 marquee-track" style={{ width: "max-content" }}>
-          {loop.map((name, i) => (
-            <div key={`${name}-${i}`} className="flex items-center gap-16 flex-shrink-0">
-              <span className="font-heading font-bold whitespace-nowrap select-none transition-colors"
-                style={{ fontSize: "clamp(1.1rem, 2vw, 1.6rem)", color: "rgba(14,27,42,0.35)", letterSpacing: "0.02em" }}>
-                {name.toUpperCase()}
-              </span>
-              <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: TEAL, opacity: 0.5 }} />
-            </div>
+        <div className="absolute right-5 bottom-8 hidden sm:flex items-center gap-2">
+          {HERO_IMAGES.map((_, i) => (
+            <button key={i} onClick={() => setCurrent(i)} aria-label={`Photo ${i + 1}`}
+              style={{ width: i === current ? 28 : 8, height: 8, borderRadius: 9999, background: i === current ? GOLD : "rgba(246,244,238,0.45)", transition: "all .3s" }} />
           ))}
         </div>
       </div>
 
       <style>{`
-        .marquee-track {
-          animation: marquee-scroll 40s linear infinite;
-        }
-        .marquee-track:hover {
-          animation-play-state: paused;
-        }
-        @keyframes marquee-scroll {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
+        .nv-hand { font-family: var(--font-hand); font-weight: 700; }
+        .nv-drop { display: inline-block; animation: nv-drop .8s cubic-bezier(.2,.8,.2,1) both; }
+        .nv-rise { animation: nv-rise .9s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes nv-drop { from { opacity: 0; transform: translateY(-0.55em) rotate(-5deg); } to { opacity: 1; transform: none; } }
+        @keyframes nv-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .nv-drop, .nv-rise { animation: none; } }
       `}</style>
     </section>
   );
 }
 
-function CTABanner() {
-  const fade = useFadeUp(0);
+// ---------------------------------------------------------------------------
+// 2. NUMBERS
+// ---------------------------------------------------------------------------
+function StatItem({ value, suffix, label }: { value: number; suffix: string; label: string }) {
+  const { ref, display } = useCountUp(value, suffix);
   return (
-    <section className="py-16 px-4" style={{ background: LIGHT_BLUE }}>
-      <div ref={fade.ref} style={{ ...fade.style }} className="container mx-auto max-w-4xl">
-        <div className="rounded-3xl p-12 md:p-16 text-center"
-          style={{ background: `linear-gradient(135deg, ${TEAL} 0%, #0E1B2A 100%)`, boxShadow: "0 20px 60px rgba(63,167,150,0.3)" }}>
-          <h2 className="font-heading font-bold text-white mb-4" style={{ fontSize: "clamp(1.8rem, 4vw, 2.75rem)" }}>
-            Ready to Find Your People?
-          </h2>
-          <p className="text-lg mb-10 mx-auto" style={{ color: "rgba(255,255,255,0.8)", maxWidth: "480px" }}>
-            Join a community of driven young people from across Bharat and beyond. Your Parivaar is waiting.
+    <div ref={ref} className="px-3 text-center">
+      <div className="font-heading" style={{ fontWeight: 800, fontSize: "clamp(2.8rem, 7vw, 5rem)", color: CREAM, lineHeight: 1, letterSpacing: "-0.03em" }}>
+        {display}
+      </div>
+      <p style={{ color: GOLD, fontSize: "0.8rem", fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", marginTop: "0.9rem" }}>
+        {label}
+      </p>
+    </div>
+  );
+}
+
+function StatsBanner() {
+  const reveal = useReveal();
+  return (
+    <section style={{ background: NAVY, borderTop: "1px solid rgba(246,244,238,0.08)" }}>
+      <div ref={reveal.ref} style={reveal.style} className="container mx-auto px-4 py-16 md:py-20">
+        <p className="nv-hand text-center" style={{ color: GOLD, fontSize: "1.7rem", marginBottom: "2.2rem", fontFamily: "var(--font-hand)", fontWeight: 700 }}>
+          NetVent so far
+        </p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-y-12 md:gap-y-0 md:divide-x" style={{ ["--tw-divide-opacity" as any]: 1 }}>
+          <StatItem value={1000} suffix="+" label="Youth connected" />
+          <StatItem value={3} suffix="" label="Cities" />
+          <StatItem value={75} suffix="+" label="Parivaar members" />
+          <StatItem value={4} suffix="" label="Events organised" />
+        </div>
+      </div>
+      <style>{`.divide-x > * { border-color: rgba(246,244,238,0.12); }`}</style>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 3. WHAT IS NETVENT
+// ---------------------------------------------------------------------------
+function WhatIsNetVent() {
+  const left = useReveal();
+  const right = useReveal(150);
+  return (
+    <section style={{ background: CREAM }} className="py-20 md:py-28 px-5">
+      <div className="container mx-auto max-w-6xl grid md:grid-cols-2 gap-14 md:gap-20 items-center">
+        <div ref={left.ref} style={left.style}>
+          <p className="font-semibold" style={{ color: TEAL, fontSize: "0.82rem", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "1rem" }}>
+            What is NetVent
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/join">
-              <Button size="lg" className="w-full sm:w-auto rounded-full px-8 font-semibold transition-all hover:scale-105 hover:shadow-xl"
-                style={{ background: "#fff", color: TEAL, border: "none", height: "52px", fontSize: "1rem" }}>
-                Join NetVent →
-              </Button>
+          <h2 className="font-heading" style={{ fontWeight: 800, color: INK, fontSize: "clamp(2.2rem, 5vw, 3.6rem)", lineHeight: 1.02, marginBottom: "1.6rem" }}>
+            Networking through <span style={{ color: TEAL }}>events.</span>
+          </h2>
+          <div className="space-y-5" style={{ color: BODY, fontSize: "1.08rem", lineHeight: 1.75 }}>
+            <p>We host Model UN conferences, community nights and special events, all built around one idea: getting the right people into the same room.</p>
+            <p>These are not boring gatherings. They are rooms where ideas get shared, conversations mean something, and a chat today can turn into your next big collaboration.</p>
+          </div>
+
+          <h3 className="font-heading" style={{ fontWeight: 800, color: INK, fontSize: "clamp(1.5rem, 3vw, 2rem)", margin: "2.6rem 0 1rem" }}>
+            And then, the <span style={{ color: TEAL }}>Parivaar.</span>
+          </h3>
+          <div className="space-y-5" style={{ color: BODY, fontSize: "1.08rem", lineHeight: 1.75 }}>
+            <p>NetVent is more than events. It is a youth community with the ambition of professionals and the warmth of a family. You don't attend and go home. You join a network that stays with you.</p>
+            <p>Peers who celebrate your wins, back you on the hard days and push you further. No forced networking. Real relationships that last long after the event ends.</p>
+          </div>
+          <p style={{ fontFamily: "var(--font-hand)", fontWeight: 700, color: "#B8860B", fontSize: "clamp(2rem, 4vw, 2.8rem)", marginTop: "1.6rem", transform: "rotate(-1.5deg)", transformOrigin: "left" }}>
+            It becomes your Parivaar.
+          </p>
+        </div>
+
+        <div ref={right.ref} style={right.style} className="relative mx-auto w-full max-w-[520px]">
+          <img src="/gallery/gallery-04.jpg" alt="NetVent Model UN delegates"
+            className="w-full object-cover shadow-xl" style={{ aspectRatio: "5/4", borderRadius: "1.6rem" }} />
+          <img src="/gallery/nv-04.jpg" alt="A delegate speaking at NetVent MUN"
+            className="absolute object-cover shadow-2xl"
+            style={{ width: "44%", aspectRatio: "4/5", right: "-4%", bottom: "-12%", borderRadius: "1.2rem", border: `6px solid ${CREAM}`, objectPosition: "50% 30%" }} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 4. FOUNDERS
+// ---------------------------------------------------------------------------
+function FounderCard({ name, title, quote, photoSrc, face, delay, zoom = 1.18 }: {
+  name: string; title: string; quote: string; photoSrc: string; face: string; delay: number; zoom?: number;
+}) {
+  const reveal = useReveal(delay);
+  const [imgErr, setImgErr] = useState(false);
+  return (
+    <div ref={reveal.ref} style={reveal.style} className="text-center md:text-left">
+      <div className="mx-auto md:mx-0 overflow-hidden"
+        style={{ width: "min(100%, 300px)", aspectRatio: "4/5", borderRadius: "999px 999px 28px 28px", background: "linear-gradient(135deg, #1a3040, #3FA796)" }}>
+        {!imgErr ? (
+          <img src={photoSrc} alt={name} onError={() => setImgErr(true)}
+            className="w-full h-full object-cover"
+            style={{ objectPosition: face, transform: `scale(${zoom})`, transformOrigin: face }} />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <span className="font-heading" style={{ fontSize: "5rem", color: "rgba(255,255,255,0.3)", fontWeight: 800 }}>{name.charAt(0)}</span>
+          </div>
+        )}
+      </div>
+      <h3 className="font-heading" style={{ color: CREAM, fontWeight: 800, fontSize: "1.8rem", marginTop: "1.6rem" }}>{name}</h3>
+      <p style={{ color: GOLD, fontWeight: 600, fontSize: "0.9rem", letterSpacing: "0.12em", textTransform: "uppercase", margin: "0.3rem 0 1.2rem" }}>{title}</p>
+      <blockquote style={{ color: "rgba(246,244,238,0.78)", fontSize: "1.02rem", lineHeight: 1.7, maxWidth: "30rem" }} className="mx-auto md:mx-0">
+        "{quote}"
+      </blockquote>
+    </div>
+  );
+}
+
+function FoundersDesk() {
+  const head = useReveal();
+  return (
+    <section className="py-20 md:py-28 px-5" style={{ background: NAVY }}>
+      <div className="container mx-auto max-w-5xl">
+        <div ref={head.ref} style={head.style} className="text-center mb-14 md:mb-20">
+          <p className="nv-hand-label" style={{ fontFamily: "var(--font-hand)", fontWeight: 700, color: GOLD, fontSize: "1.7rem" }}>meet the two behind it</p>
+          <h2 className="font-heading" style={{ fontWeight: 800, color: CREAM, fontSize: "clamp(2rem, 5vw, 3.4rem)", lineHeight: 1.05 }}>
+            From the Founders' Desk
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-14 items-start">
+          <FounderCard
+            name="Parth Kasat" title="Founder" delay={0}
+            quote="NetVent began with a simple ideology: just as human evolution relied on the building of societies, today's youth need strong communities to come together and create something meaningful. Ultimately, we believe that true power lies in connection and networking."
+            photoSrc="/founders/parth.jpg" face="36% 22%" zoom={1.9}
+          />
+          <FounderCard
+            name="Vedant Kasat" title="Co-Founder" delay={150}
+            quote="Every event has taught me one thing: people aren't just looking for certificates or networking. They're looking for genuine connections. That's what we're trying to build with NetVent."
+            photoSrc="/founders/vedant.jpg" face="52% 24%"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 5. PARTNERS
+// ---------------------------------------------------------------------------
+function SponsorsCarousel() {
+  const loop = [...SPONSORS, ...SPONSORS];
+  return (
+    <section className="py-14" style={{ background: CREAM, borderBottom: "1px solid rgba(14,27,42,0.08)" }}>
+      <p className="text-center" style={{ color: TEAL, fontSize: "0.8rem", fontWeight: 700, letterSpacing: "0.28em", textTransform: "uppercase", marginBottom: "1.8rem" }}>
+        Our partners
+      </p>
+      <div className="relative w-full overflow-hidden" style={{
+        maskImage: "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
+        WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
+      }}>
+        <div className="flex items-center gap-14 py-2 nv-marquee" style={{ width: "max-content" }}>
+          {loop.map((name, i) => (
+            <div key={`${name}-${i}`} className="flex items-center gap-14 flex-shrink-0">
+              <span className="font-heading whitespace-nowrap select-none"
+                style={{ fontWeight: 700, fontSize: "clamp(1.2rem, 2.2vw, 1.7rem)", color: "rgba(14,27,42,0.5)", letterSpacing: "-0.01em" }}>
+                {name}
+              </span>
+              <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: GOLD }} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <style>{`
+        .nv-marquee { animation: nv-marquee 45s linear infinite; }
+        .nv-marquee:hover { animation-play-state: paused; }
+        @keyframes nv-marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        @media (prefers-reduced-motion: reduce) { .nv-marquee { animation: none; } }
+      `}</style>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 6. FINAL CALL
+// ---------------------------------------------------------------------------
+function CTABanner() {
+  const reveal = useReveal();
+  return (
+    <section className="py-16 md:py-24 px-5" style={{ background: CREAM }}>
+      <div ref={reveal.ref} style={reveal.style} className="container mx-auto max-w-5xl">
+        <div className="text-center" style={{ background: NAVY, borderRadius: "2rem", padding: "clamp(3rem, 8vw, 5.5rem) 1.5rem" }}>
+          <p style={{ fontFamily: "var(--font-hand)", fontWeight: 700, color: GOLD, fontSize: "clamp(1.7rem, 3.5vw, 2.3rem)", transform: "rotate(-2deg)" }}>come say hi</p>
+          <h2 className="font-heading" style={{ fontWeight: 800, color: CREAM, fontSize: "clamp(2.2rem, 6vw, 4rem)", lineHeight: 1.02, margin: "0.3rem 0 1.2rem" }}>
+            Your Parivaar is waiting.
+          </h2>
+          <p style={{ color: "rgba(246,244,238,0.7)", fontSize: "1.1rem", maxWidth: "30rem", margin: "0 auto 2.2rem", lineHeight: 1.6 }}>
+            Join young people from across Bharat who are building, learning and showing up for each other.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+            <Link href="/join" className="inline-flex items-center gap-2 rounded-full font-semibold transition-transform hover:-translate-y-0.5"
+              style={{ background: GOLD, color: NAVY, padding: "0.95rem 1.9rem", fontSize: "1.02rem" }}>
+              Join the Parivaar <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link href="/about">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto rounded-full px-8 font-semibold transition-all hover:scale-105 text-white"
-                style={{ background: "transparent", borderColor: "rgba(255,255,255,0.5)", height: "52px", fontSize: "1rem" }}>
-                Learn More
-              </Button>
+            <Link href="/events" className="font-semibold underline underline-offset-[6px] decoration-1 transition-colors hover:text-white"
+              style={{ color: "rgba(246,244,238,0.9)", fontSize: "1.02rem" }}>
+              Explore events
             </Link>
           </div>
         </div>

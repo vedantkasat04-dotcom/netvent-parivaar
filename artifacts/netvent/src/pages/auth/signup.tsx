@@ -182,7 +182,7 @@ export default function Signup() {
               </h3>
               <ul className="list-disc pl-5 space-y-1">
                 <li>
-                  Toggle <strong>"Availability"</strong> off from your dashboard — your profile will appear in grayscale to others
+                  Toggle <strong>"Availability"</strong> off from your dashboard, and your profile will appear in grayscale to others
                 </li>
                 <li>Edit or remove any information anytime from your dashboard</li>
               </ul>
@@ -194,7 +194,7 @@ export default function Signup() {
                 Community guidelines
               </h3>
               <ul className="list-disc pl-5 space-y-1">
-                <li>Use real information — this is a genuine community</li>
+                <li>Use real information. This is a genuine community</li>
                 <li>Don't spam, harass, or misuse contact details of other members</li>
                 <li>Respect fellow Parivaar members</li>
                 <li>Content you post may be reviewed by moderators</li>

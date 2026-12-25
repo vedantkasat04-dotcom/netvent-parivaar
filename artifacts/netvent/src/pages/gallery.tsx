@@ -4,7 +4,7 @@ import { X, ChevronLeft, ChevronRight, Play } from "lucide-react";
 
 const TEAL = "#3FA796";
 const NAVY = "#0E1B2A";
-const LIGHT_BLUE = "#EAF4F4";
+const LIGHT_BLUE = "#F6F4EE";
 
 // -----------------------------------------------------------------------------
 // MEDIA LIST — Just list the filenames as you upload them. The gallery

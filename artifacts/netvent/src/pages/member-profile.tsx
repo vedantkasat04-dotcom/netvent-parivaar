@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 const TEAL = "#3FA796";
 const NAVY = "#0E1B2A";
-const LIGHT_BLUE = "#EAF4F4";
+const LIGHT_BLUE = "#F6F4EE";
 
 export default function MemberProfile() {
   const { memberId } = useParams<{ memberId: string }>();
