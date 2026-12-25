@@ -1,8 +1,8 @@
-// Single place to change the main event. Update registerUrl when the real link is ready.
+// Single place to change the main event.
 export const MAIN_EVENT = {
   name: "NetVent MUN 3.0 Vadodara",
   shortName: "NetVent MUN 3.0",
-  registerUrl: "/events", // PLACEHOLDER: replace with the real registration link
+  registerUrl: "https://forms.gle/WKkMF59PrMSqK9op8", // early bird registration form
 };
 
 const isExternal = /^https?:\/\//.test(MAIN_EVENT.registerUrl);
