@@ -4,6 +4,7 @@ import { db } from "@workspace/db";
 import { usersTable, expertiseTable, userExpertiseTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import { requireAuth, signToken, type AuthRequest } from "../middlewares/auth";
+import { getUserById, serializeUserMe } from "../lib/user";
 
 import { pgTable, uuid, text, timestamp } from "drizzle-orm/pg-core";
 import crypto from "crypto";
@@ -115,12 +116,11 @@ router.post("/v1/auth/logout", (req, res) => {
 });
 
 router.get("/v1/auth/me", requireAuth, async (req: AuthRequest, res) => {
-  const user = req.user!;
-  const expertiseRows = await db.select({ id: expertiseTable.id, name: expertiseTable.name })
-    .from(userExpertiseTable)
-    .innerJoin(expertiseTable, eq(userExpertiseTable.expertiseId, expertiseTable.id))
-    .where(eq(userExpertiseTable.userId, user.id));
-  res.json({ success: true, user: { ...user, expertise: expertiseRows } });
+  const authUser = req.user!;
+  // req.user only holds id, name, email and role, so load the full profile (photo, phone, city and so on)
+  const full = await getUserById(authUser.id);
+  if (!full) { res.status(401).json({ success: false, error: { code: "UNAUTHORIZED", message: "User not found" } }); return; }
+  res.json({ success: true, user: await serializeUserMe(full) });
 });
 
 // ─── Forgot Password ──────────────────────────────────────────────────────────
